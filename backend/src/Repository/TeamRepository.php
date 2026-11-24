@@ -53,4 +53,36 @@ class TeamRepository extends ServiceEntityRepository
 
         return $counts;
     }
+
+    /** @return Team[] */
+    public function findOpenAtHackathon(
+        Hackathon $hackathon,
+        int $page = 1,
+        int $perPage = 10,
+    ): array {
+        return $this->createQueryBuilder('t')
+            ->andWhere('t.hackathon = :hackathon')
+            ->andWhere('SIZE(t.members) < :maxTeamSize')
+            ->setParameter('hackathon', $hackathon)
+            ->setParameter('maxTeamSize', $hackathon->getMaxTeamSize())
+            ->orderBy('t.name', 'ASC')
+            ->addOrderBy('t.id', 'ASC')
+            ->setFirstResult(($page - 1) * $perPage)
+            ->setMaxResults($perPage)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function countOpenAtHackathon(Hackathon $hackathon): int
+    {
+        return (int) $this->createQueryBuilder('t')
+            ->select('COUNT(t.id)')
+            ->andWhere('t.hackathon = :hackathon')
+            ->andWhere('SIZE(t.members) < :maxTeamSize')
+            ->setParameter('hackathon', $hackathon)
+            ->setParameter('maxTeamSize', $hackathon->getMaxTeamSize())
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
 }

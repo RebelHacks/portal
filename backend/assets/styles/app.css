@@ -336,6 +336,12 @@ button { font: inherit; color: inherit; }
 .steps-bar i[data-done] { background: var(--c, var(--red)); }
 [data-skin="neon"] .field input, [data-skin="neon"] .field select, [data-skin="neon"] .field textarea { background: var(--page); border-color: var(--rule-soft); }
 [data-skin="neon"] .field input:focus, [data-skin="neon"] .field textarea:focus { border-color: var(--c, var(--blue)); box-shadow: 0 0 0 1px var(--c, var(--blue)), 0 0 14px -4px var(--c, var(--blue)); }
+/* POST actions keep link-like styling without making changes through navigation */
+.member-action {display: inline; margin: 0;}
+.text-action {padding: 0; border: 0; background: none; color: inherit; font: inherit;
+  text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 3px; cursor: pointer;}
+.text-action:hover {color: var(--red);}
+
 
 /* one-line messages, like "check your email" or a login error */
 .notice { padding: 10px 14px; border-left: 3px solid var(--c, var(--success)); background: var(--surface-muted); border-radius: 0 var(--radius) var(--radius) 0; font-size: 14px; }

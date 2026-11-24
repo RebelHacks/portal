@@ -120,6 +120,32 @@ if (accountButton && menu) {
   }
 }
 
+// ---------- copy buttons: copy the linked field, with a manual fallback if clipboard access fails ----------
+document.addEventListener("click", async (event) => {
+    if (!(event.target instanceof Element)) {
+        return;
+    }
+    const button = event.target.closest("button[data-copy]");
+    if (!(button instanceof HTMLButtonElement)) {
+        return;
+    }
+    const input = document.querySelector(button.dataset.copy);
+    if (!(input instanceof HTMLInputElement)) {
+        return;
+    }
+    try {
+        await navigator.clipboard.writeText(input.value);
+        button.textContent = "Copied!";
+        window.setTimeout(() => {
+            button.textContent = "Copy";
+        }, 2000);
+    } catch {
+        // Leave the link selected so it can still be copied manually.
+        input.focus();
+        input.select();
+    }
+});
+
 // ---------- sidebar groups: open on wide screens, the active one always, the caret flips any ----------
 const wide = matchMedia('(min-width: 1200px)').matches;
 for (const g of document.querySelectorAll('.nav-group[data-group]')) {
