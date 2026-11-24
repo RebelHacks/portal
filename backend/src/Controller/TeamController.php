@@ -84,12 +84,14 @@ class TeamController extends AbstractController
     {
         $hackathon = $this->currentHackathon->get();
         $page = max(1, $request->query->getInt('page', 1));
+        $perPage = 10;
 
         return $this->render('team/all.html.twig', [
             'hackathon' => $hackathon,
-            'teams' => $hackathon ? $teams->findAtHackathon($hackathon, $page) : [],
+            'teams' => $hackathon ? $teams->findAtHackathon($hackathon, $page, $perPage) : [],
             'total' => $hackathon ? $teams->countAtHackathon($hackathon) : 0,
             'page' => $page,
+            'perPage' => $perPage,
             'tracks' => $hackathon ? $em->getRepository(Track::class)->findBy(['hackathon' => $hackathon], ['id' => 'ASC']) : [],
             'counts' => $hackathon ? $teams->countByTrack($hackathon) : [],
             'mine' => $this->me->team(),
