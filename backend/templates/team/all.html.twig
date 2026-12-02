@@ -27,13 +27,33 @@
                 <tr{% if t == mine %} class="mine"{% endif %}><td class="strong">{{ t.name }}{% if t == mine %} <span class="soft">(you)</span>{% endif %}</td><td class="soft">{{ t.track ? t.track.name : 'none yet' }}</td><td class="mono right">{{ t.members|length }} / {{ hackathon.maxTeamSize }}</td></tr>
             {% endfor %}
         </table>
-        {% if total > 25 %}
-        <nav class="pager" aria-label="Pages">
-            <span class="soft">{{ (page - 1) * 25 + 1 }}–{{ min(page * 25, total) }} of {{ total }}</span>
-            <a class="soft" href="{{ path('app_teams', { page: page - 1 }) }}"{% if page == 1 %} aria-disabled="true"{% endif %}>&larr; Previous</a>
-            <a class="soft" href="{{ path('app_teams', { page: page + 1 }) }}"{% if page * 25 >= total %} aria-disabled="true"{% endif %}>Next &rarr;</a>
-        </nav>
+
+
+        {% if total > perPage %}
+            <nav class="pager" aria-label="Pages">
+                <span class="soft">
+                    {{ (page - 1) * perPage + 1 }}–{{ min(page * perPage, total) }} of {{ total }}
+                </span>
+
+                {% if page > 1 %}
+                    <a class="soft" href="{{ path('app_teams', { page: page - 1 }) }}">
+                        &larr; Previous
+                    </a>
+                {% else %}
+                    <span class="soft" aria-disabled="true">&larr; Previous</span>
+                {% endif %}
+
+                {% if page * perPage < total %}
+                    <a class="soft" href="{{ path('app_teams', { page: page + 1 }) }}">
+                        Next &rarr;
+                    </a>
+                {% else %}
+                    <span class="soft" aria-disabled="true">Next &rarr;</span>
+                {% endif %}
+            </nav>
         {% endif %}
+    
+
         {% endif %}
     </section>
 </div>

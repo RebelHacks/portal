@@ -225,6 +225,15 @@ button { font: inherit; color: inherit; }
 .next-title { margin: 0; font: 800 18px/1.25 var(--body); }
 .countdown { margin: 8px 0 4px; font: 700 40px/1 var(--mono); letter-spacing: -.02em; }
 .countdown small { font-size: 18px; }
+/* give the desktop countdown breathing room; phones keep the compact inline layout */
+@media (min-width: 761px) {
+  .countdown {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 12px 0 14px;
+  }
+}
 .next-when { margin: 0; color: var(--ink-soft); font: 500 13px/1.5 var(--mono); }
 .next-place { margin: 0; color: var(--ink-soft); font-size: 14px; }
 .news { list-style: none; margin: 0; padding: 0; }
@@ -327,6 +336,12 @@ button { font: inherit; color: inherit; }
 .steps-bar i[data-done] { background: var(--c, var(--red)); }
 [data-skin="neon"] .field input, [data-skin="neon"] .field select, [data-skin="neon"] .field textarea { background: var(--page); border-color: var(--rule-soft); }
 [data-skin="neon"] .field input:focus, [data-skin="neon"] .field textarea:focus { border-color: var(--c, var(--blue)); box-shadow: 0 0 0 1px var(--c, var(--blue)), 0 0 14px -4px var(--c, var(--blue)); }
+/* POST actions keep link-like styling without making changes through navigation */
+.member-action {display: inline; margin: 0;}
+.text-action {padding: 0; border: 0; background: none; color: inherit; font: inherit;
+  text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 3px; cursor: pointer;}
+.text-action:hover {color: var(--red);}
+
 
 /* one-line messages, like "check your email" or a login error */
 .notice { padding: 10px 14px; border-left: 3px solid var(--c, var(--success)); background: var(--surface-muted); border-radius: 0 var(--radius) var(--radius) 0; font-size: 14px; }
@@ -460,7 +475,7 @@ button { font: inherit; color: inherit; }
 /* ---------- phone: ribbon across the top, tab bar at the bottom ---------- */
 .tabbar { display: none; }
 @media (max-width: 760px) {
-  :root { --stripe: 5px; --gap: 8px; --yT: 50px; --tabbar: 60px; --yB: 74px; }
+  :root { --stripe: 5px; --gap: 8px; --yT: 50px; --tabbar: 60px; --yB: 74px; --mobile-header-height: 84px; }
   :root[data-skin="neon"] { --stripe: 2.5px; }
   body { overflow: auto; }
   .logo { top: 6px; left: 12px; width: 98px; }
@@ -476,8 +491,8 @@ button { font: inherit; color: inherit; }
   .sheet .panel { box-shadow: var(--shadow); }
   .page-head h1 { font-size: 34px; }
   /* the news column becomes two strips above the page, one line each */
-  .pane { position: relative; z-index: 1; top: auto; right: auto; bottom: auto; width: auto; display: grid; gap: 8px; margin: calc(var(--yT) + 16px) 14px 0; }
-  .pane .panel { flex-direction: row; align-items: baseline; }
+  .pane { position: relative; z-index: 1; top: auto; right: auto; bottom: auto; width: auto; display: grid; gap: 8px; margin: calc(var(--mobile-header-height) + 6px) 14px 0; }
+  .pane .panel { flex-direction: row; align-items: baseline; gap: 12px; }
   .pane .panel-tab { flex: none; padding: 10px 12px; border-top: 0; border-left: 4px solid var(--c); }
   .pane .panel-tab h2 { font-size: 14px; }
   .pane .panel-body { padding: 10px 12px 10px 0; font-size: 14px; }
@@ -491,6 +506,22 @@ button { font: inherit; color: inherit; }
   [data-out] .frame { padding-top: calc(var(--yT) + 20px); }
   .grid { grid-template-columns: 1fr; gap: 14px; }
   .grid > * { grid-column: 1 !important; }
+
+
+  /* keep scrolling content behind the header while preserving the ribbons */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: var(--mobile-header-height);
+    background: var(--outside);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .ribbons { z-index: 3; }
+  .logo { z-index: 4; }
+  .account { z-index: 5; }
+
   .tabbar {
     display: grid; grid-template-columns: repeat(5, 1fr);
     position: fixed; left: 0; right: 0; bottom: 0; height: var(--tabbar);
