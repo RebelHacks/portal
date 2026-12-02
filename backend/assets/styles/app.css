@@ -492,7 +492,7 @@ button { font: inherit; color: inherit; }
   .page-head h1 { font-size: 34px; }
   /* the news column becomes two strips above the page, one line each */
   .pane { position: relative; z-index: 1; top: auto; right: auto; bottom: auto; width: auto; display: grid; gap: 8px; margin: calc(var(--mobile-header-height) + 6px) 14px 0; }
-  .pane .panel { flex-direction: row; align-items: baseline; }
+  .pane .panel { flex-direction: row; align-items: baseline; gap: 12px; }
   .pane .panel-tab { flex: none; padding: 10px 12px; border-top: 0; border-left: 4px solid var(--c); }
   .pane .panel-tab h2 { font-size: 14px; }
   .pane .panel-body { padding: 10px 12px 10px 0; font-size: 14px; }

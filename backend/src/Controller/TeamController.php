@@ -95,7 +95,10 @@ class TeamController extends AbstractController
                 ->addSelect('user')
                 ->andWhere('team.hackathon = :hackathon')
                 ->andWhere('application.hackathon = :hackathon')
+                // Keep completed invitations in the database, but hide them from the active list.
+                ->andWhere('invite.status = :status')
                 ->setParameter('hackathon', $hackathon)
+                ->setParameter('status', InviteStatus::Pending)
                 ->orderBy('invite.createdAt', 'DESC')
                 ->addOrderBy('invite.id', 'DESC');
 
