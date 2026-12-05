@@ -19,8 +19,6 @@ class RegistrationEmailType extends AbstractType
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-
-
         $builder
             ->add('firstName', TextType::class, [
                 'label' => 'First name',
