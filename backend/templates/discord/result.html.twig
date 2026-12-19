@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% set out = true %}
+
+{% block title %}Discord{% endblock %}
+
+{% block body %}
+    <div class="grid narrow">
+        <section class="panel" style="--c: var(--red)">
+            <div class="panel-body">
+                <p>{{ message }}</p>
+                {% if server %}
+                    <p><a href="{{ server }}">Open Discord</a></p>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+{% endblock %}

@@ -16,6 +16,8 @@ class ClosedPagesSubscriber implements EventSubscriberInterface
 {
     // A new page is shut to hackers unless it's added here.
     private const OPEN_ROUTES = [
+        'app_discord_join',
+        'app_discord_callback',
         'app_home',
         'app_lobby',
         'app_login',
