@@ -16,6 +16,7 @@ class RegistrationLink
     public function __construct(
         private UriSigner $signer,
         private UrlGeneratorInterface $urls,
+        private AllowedEmailDomains $allowedDomains,
     ) {
     }
 
@@ -47,7 +48,7 @@ class RegistrationLink
         if (
             $email === ''
             || filter_var($email, FILTER_VALIDATE_EMAIL) === false
-            || !preg_match('/@(?:[a-z0-9-]+\.)+edu$/i', $email)
+            || !$this->allowedDomains->allows($email)
             || mb_strlen($email) > 180
             || $firstName === '' || $lastName === ''
             || mb_strlen($firstName) > 128 || mb_strlen($lastName) > 128
