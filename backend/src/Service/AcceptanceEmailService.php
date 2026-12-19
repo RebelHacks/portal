@@ -26,7 +26,7 @@ class AcceptanceEmailService
             ->to($hacker->getEmail())
             ->subject(sprintf('You have been accepted into %s!', $hackathon->getName()))
             ->htmlTemplate('emails/application_accepted.html.twig')
-            ->cc($this->organizerEmail)
+            ->bcc($this->organizerEmail)
             ->context([
                 'hacker' => $hacker,
                 'hackathon' => $hackathon,
