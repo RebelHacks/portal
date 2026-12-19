@@ -63,6 +63,9 @@ class Application
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $waiverSignedAt = null;
 
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $discordUserId = null;
+
     public function __construct()
     {
         $this->submittedAt = new \DateTimeImmutable();
@@ -195,6 +198,18 @@ class Application
     public function setWaiverSignedAt(?\DateTimeImmutable $waiverSignedAt): static
     {
         $this->waiverSignedAt = $waiverSignedAt;
+
+        return $this;
+    }
+
+    public function getDiscordUserId(): ?string
+    {
+        return $this->discordUserId;
+    }
+
+    public function setDiscordUserId(string $discordUserId): static
+    {
+        $this->discordUserId = $discordUserId;
 
         return $this;
     }

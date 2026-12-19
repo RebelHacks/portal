@@ -58,6 +58,7 @@ security:
         - { path: ^/register(/(sent|verify|finish))?\z, roles: PUBLIC_ACCESS }
         - { path: ^/logout\z, roles: PUBLIC_ACCESS }
         - { path: ^/terms\z, roles: PUBLIC_ACCESS }
+        - { path: ^/discord/(join|callback)\z, roles: PUBLIC_ACCESS }
         - { path: ^/organizer, roles: ROLE_ADMIN }
         - { path: ^/judge, roles: ROLE_JUDGE }
         - { path: ^/, roles: ROLE_USER }
