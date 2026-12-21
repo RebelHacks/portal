@@ -5,16 +5,99 @@
 
 {% block body %}
 <div class="grid">
-    <div class="span-12 back"><a class="soft" href="{{ path('app_team') }}">&larr; Team</a></div>
+    <div class="span-12 back">
+        <a class="soft" href="{{ path('app_team') }}">&larr; Team</a>
+    </div>
+
     <section class="panel span-12" style="--c: var(--blue)">
-        <header class="panel-tab"><h2>{{ team ? 'Sent by your team' : 'For you' }}</h2></header>
+        <header class="panel-tab">
+            <h2>{{ team ? 'Sent by your team' : 'For you' }}</h2>
+        </header>
+
         <div class="panel-body">
-            {% if invites is empty %}
-                <p class="meta">{% if team %}No invites sent yet.{% else %}No invites yet. Turn on "let team leaders find me" in <a href="{{ path('app_settings') }}">Settings</a> so leaders can see you.{% endif %}</p>
+            {% if team and not leads %}
+                <p class="meta">
+                    Only the team leader can view and manage sent invitations.
+                </p>
+            {% elseif invites is empty %}
+                <p class="meta">
+                    {% if team %}
+                        No invites sent yet.
+                    {% else %}
+                        No invites yet. Turn on "let team leaders find me" in
+                        <a href="{{ path('app_settings') }}">Settings</a>
+                        so leaders can see you.
+                    {% endif %}
+                </p>
+            {% else %}
+                <ul class="rows">
+                    {% for invite in invites %}
+                        <li>
+                            <span>
+                                {% if team %}
+                                    {{ invite.invitee.user.firstName }}
+                                    {{ invite.invitee.user.lastName }}
+                                {% else %}
+                                    {{ invite.team.name }}
+                                {% endif %}
+                                <br>
+                                <span class="soft">
+                                    Sent {{ invite.createdAt|date('M j, Y') }}
+                                    · {{ invite.status.value|capitalize }}
+                                </span>
+                            </span>
+
+                            {% if invite.status.value == 'pending' %}
+                                {% if leads %}
+                                    <form
+                                        class="member-action"
+                                        method="post"
+                                        action="{{ path('app_team_invite_cancel', { id: invite.id }) }}"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="_token"
+                                            value="{{ csrf_token('team_invite_cancel_' ~ invite.id) }}"
+                                        >
+                                        <button class="text-action" type="submit">
+                                            Cancel
+                                        </button>
+                                    </form>
+                                {% elseif not team %}
+                                    <form
+                                        class="member-action"
+                                        method="post"
+                                        action="{{ path('app_team_invite_decline', { id: invite.id }) }}"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="_token"
+                                            value="{{ csrf_token('team_invite_decline_' ~ invite.id) }}"
+                                        >
+                                        <button class="text-action" type="submit">
+                                            Decline
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
             {% endif %}
-            {{ include('_shell/todo.html.twig', { what: 'Lists TeamInvite rows: sent ones with Cancel for leaders; received ones with Join and Decline. Joining declines the rest.', where: 'TeamController::invites' }) }}
+
+            {% if not team %}
+                {{ include('_shell/todo.html.twig', {
+                    what: 'Accepting invitations and declining the remaining pending invitations. Beginner-track joining policy still needs confirmation.',
+                    where: 'TeamController'
+                }) }}
+            {% endif %}
         </div>
-        {% if leads %}<div class="panel-actions"><a class="button" href="{{ path('app_team') }}">Invite more</a></div>{% endif %}
+
+        {% if leads %}
+            <div class="panel-actions">
+                <a class="button" href="{{ path('app_team') }}">Invite more</a>
+            </div>
+        {% endif %}
     </section>
 </div>
 {% endblock %}

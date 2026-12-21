@@ -7,58 +7,201 @@
 <div class="grid">
     <section class="panel span-7" style="--c: var(--blue)">
         <header class="panel-tab"><h2>Members</h2></header>
+
         <div class="panel-body">
             <ul class="rows">
                 {% for member in team.members %}
                     {% set u = member.application.user %}
                     <li>
                         <span>{{ u.firstName }} {{ u.lastName }}</span>
+
                         <span class="soft">
-                            {% if member == team.leader %}leader{% if leads %} (you){% endif %}
-                            {% elseif leads %}<a class="soft" href="#">Make leader</a> · <a class="soft" href="#">Remove</a>
-                            {% else %}member{% endif %}
+                            {% if member == team.leader %}
+                                leader{% if leads %} (you){% endif %}
+                            {% elseif leads %}
+                                {# POST forms keep membership changes out of ordinary navigation. #}
+                                <form
+                                    class="member-action"
+                                    method="post"
+                                    action="{{ path('app_team_make_leader', { id: member.id }) }}"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="_token"
+                                        value="{{ csrf_token('team_make_leader_' ~ member.id) }}"
+                                    >
+                                    <button class="text-action" type="submit">
+                                        Make leader
+                                    </button>
+                                </form>
+                                ·
+                                <form
+                                    class="member-action"
+                                    method="post"
+                                    action="{{ path('app_team_remove_member', { id: member.id }) }}"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="_token"
+                                        value="{{ csrf_token('team_remove_member_' ~ member.id) }}"
+                                    >
+                                    <button class="text-action" type="submit">
+                                        Remove
+                                    </button>
+                                </form>
+                            {% else %}
+                                member
+                            {% endif %}
                         </span>
                     </li>
                 {% endfor %}
+
                 {% set open = hackathon.maxTeamSize - team.members|length %}
-                {% if open > 0 %}<li class="open"><span>{{ open }} open {{ open == 1 ? 'spot' : 'spots' }}</span></li>{% endif %}
+                {% if open > 0 %}
+                    <li class="open">
+                        <span>{{ open }} open {{ open == 1 ? 'spot' : 'spots' }}</span>
+                    </li>
+                {% endif %}
             </ul>
+
             {% if leads %}
                 <div class="field">
                     <label for="invite-link">Invite link</label>
-                    <div class="buttons"><input id="invite-link" class="mono" value="{{ url('app_team_join', { code: team.inviteCode }) }}" readonly style="flex:1"><button class="button" type="button" data-copy="#invite-link">Copy</button></div>
-                    <span class="soft">Anyone registered can use this link. <a class="soft" href="#">Reset it</a> if it gets passed around.</span>
+
+                    <div class="buttons">
+                        <input
+                            id="invite-link"
+                            class="mono"
+                            value="{{ url('app_team_join', { code: team.inviteCode }) }}"
+                            readonly
+                            style="flex:1"
+                        >
+                        <button
+                            class="button"
+                            type="button"
+                            data-copy="#invite-link"
+                        >
+                            Copy
+                        </button>
+                    </div>
+
+                    <div class="soft">
+                        Anyone registered can use this link.
+                        <form
+                            class="member-action"
+                            method="post"
+                            action="{{ path('app_team_reset_link') }}"
+                        >
+                            <input
+                                type="hidden"
+                                name="_token"
+                                value="{{ csrf_token('team_reset_link_' ~ team.id) }}"
+                            >
+                            <button class="text-action" type="submit">
+                                Reset it
+                            </button>
+                        </form>
+                        if it gets passed around.
+                    </div>
                 </div>
-                {{ include('_shell/todo.html.twig', { what: 'Make leader, Remove and Reset link.', where: 'TeamController' }) }}
             {% endif %}
         </div>
+
         {% if leads %}
-            <div class="panel-actions"><a class="soft" href="#">Rename</a><a class="soft" href="#">Disband team</a></div>
+            <div class="panel-actions">
+                <a class="soft" href="#">Rename</a>
+                <a class="soft" href="#">Disband team</a>
+            </div>
         {% else %}
-            <div class="panel-actions"><a class="soft" href="#">Leave team</a></div>
+            <div class="panel-actions">
+                <a class="soft" href="#">Leave team</a>
+            </div>
         {% endif %}
     </section>
 
     <section class="panel span-5" style="--c: var(--blue)">
         <header class="panel-tab"><h2>Track</h2></header>
+
         <div class="panel-body">
-            <p class="big-name">{{ team.track ? team.track.name : 'None yet' }}</p>
-            <p class="meta">You can switch until teams lock.</p>
+            {% if team.track %}
+                <p class="big-name">{{ team.track.name }}</p>
+
+                {% set teamCount = counts[team.track.id]|default(0) %}
+                <p class="counts-inline">
+                    <b>{{ teamCount }}</b>
+                    {{ teamCount == 1 ? 'team' : 'teams' }}
+                </p>
+
+                <p class="meta">
+                    {{ team.track.description ?: 'Revealed at the opening ceremony.' }}
+                </p>
+            {% else %}
+                <p class="big-name">None yet</p>
+                <p class="meta">Choose a track to see its details.</p>
+            {% endif %}
+
+            <p class="soft">You can switch until teams lock.</p>
         </div>
-        <div class="panel-actions"><a class="button" href="{{ path('app_tracks') }}">{{ leads ? 'Change track' : 'See the tracks' }}</a></div>
+
+        <div class="panel-actions">
+            <a class="button" href="{{ path('app_tracks') }}">
+                {{ leads ? 'Change track' : 'See the tracks' }}
+            </a>
+        </div>
+    </section>
+
+    {# Reuse the sidebar's announcement source so both cards show the same updates. #}
+    <section class="panel span-12" style="--c: var(--red)">
+        <header class="panel-tab">
+            <h2>Announcements</h2>
+        </header>
+
+        <div class="panel-body">
+            {% set news = pane_announcements() %}
+
+            {% if news is empty %}
+                <p class="meta">
+                    Nothing yet. Organizers post here, and you get an email.
+                </p>
+            {% else %}
+                <ul class="news">
+                    {% for announcement in news %}
+                        <li>
+                            <time datetime="{{ announcement.publishedAt|date('c') }}">
+                                {{ announcement.publishedAt|date('M j')|upper }}
+                            </time>
+                            <p>{{ announcement.body }}</p>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
     </section>
 
     {% if leads %}
-    <section class="panel span-12" style="--c: var(--blue)">
-        <header class="panel-tab"><h2>Invite people looking for a team</h2></header>
-        <div class="panel-body">
-            <p class="meta">These are the people who turned on "let team leaders find me". Inviting someone emails them a link to join.</p>
-            {{ include('_shell/todo.html.twig', { what: 'The paged list of discoverable people, with the Beginner warning when inviting someone who has been before.', where: 'TeamController::team, $looking' }) }}
-        </div>
-        {% if looking is empty %}
-            <div class="panel-body"><p class="meta">Nobody is looking right now.</p></div>
-        {% endif %}
-    </section>
+        <section class="panel span-12" style="--c: var(--blue)">
+            <header class="panel-tab">
+                <h2>Invite people looking for a team</h2>
+            </header>
+
+            <div class="panel-body">
+                <p class="meta">
+                    These are the people who turned on "let team leaders find me".
+                    Inviting someone emails them a link to join.
+                </p>
+
+                {{ include('_shell/todo.html.twig', {
+                    what: 'The paged list of discoverable people, with the Beginner warning when inviting someone who has been before.',
+                    where: 'TeamController::team, $looking'
+                }) }}
+            </div>
+
+            {% if looking is empty %}
+                <div class="panel-body">
+                    <p class="meta">Nobody is looking right now.</p>
+                </div>
+            {% endif %}
+        </section>
     {% endif %}
 </div>
 {% endblock %}
