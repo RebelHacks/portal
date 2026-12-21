@@ -8,32 +8,29 @@
     {% if items is empty %}
         <section class="panel span-12" style="--c: var(--gold); --on-c: #141414"><div class="panel-body"><p class="meta">The schedule isn't posted yet.</p></div></section>
     {% else %}
-        {% set first = items|first %}
-        {% set last = items|last %}
-        {# the line runs from the first item to one hour past the last; --h is hours from the start #}
-        {% set start = first.startsAt.timestamp %}
-        {% set hours = max(1, ((last.startsAt.timestamp - start) / 3600) + 1) %}
-        {% set nowH = (now.timestamp - start) / 3600 %}
+        {% set days = {} %}
+        {% for item in items %}{% set key = item.startsAt|date('Y-m-d') %}{% set days = days|merge({ (key): (days[key]|default([]))|merge([item]) }) %}{% endfor %}
+
+        {# events are spaced evenly: --h is each event's slot center (index + 0.5) out of --hours slots #}
         <section class="panel span-12" style="--c: var(--gold); --on-c: #141414">
             <header class="panel-tab"><h2>The weekend</h2></header>
             <div class="panel-body">
-                <div class="timeline" style="--hours: {{ hours }}; --now: {{ max(0, min(hours, nowH)) }}">
-                    <div class="tl-line"></div>
-                    {% set lastDay = '' %}
-                    {% for item in items %}
-                        {% set day = item.startsAt|date('l') %}
-                        {% if day != lastDay %}<div class="tl-day" style="--h: {{ (item.startsAt.timestamp - start) / 3600 }}">{{ day }}</div>{% set lastDay = day %}{% endif %}
+                {% for key, dayItems in days %}
+                <h3 style="margin: {{ loop.first ? '0' : '16px' }} 0 0; font: 800 17px/1.3 var(--body)">{{ dayItems|first.startsAt|date('l') }}</h3>
+                <div class="timeline" style="--hours: {{ dayItems|length }}; height: 150px">
+                    <div class="tl-line" style="left: calc(var(--pad) + (100% - 2 * var(--pad)) * .5 / var(--hours)); right: calc(var(--pad) + (100% - 2 * var(--pad)) * .5 / var(--hours) - 2px); border-radius: 999px"></div>
+                    {% for item in dayItems %}
+                        {% set live = item.startsAt <= now and (item.endsAt ? item.endsAt > now : false) %}
+                        {% set above = loop.index0 is even %}
+                        <div class="tl-tick" style="--h: {{ loop.index0 + 0.5 }}; height: {{ above ? '21px' : '20px' }}; margin-top: {{ above ? '-20px' : '0' }}; border-radius: 999px">
+                            <span style="{{ above ? 'top: auto; bottom: 20px' : 'top: 20px; bottom: auto' }}; padding: 6px 10px; border-radius: var(--radius); border: 1px solid var(--rule-soft); background: {{ live ? 'color-mix(in oklab, var(--c) 14%, var(--surface))' : 'var(--surface-muted)' }}">{{ item.startsAt|date('g:i A') }}{% if item.endsAt %} - {{ item.endsAt|date('g:i A') }}{% endif %}<br><b>{{ item.title }}</b></span>
+                        </div>
                     {% endfor %}
-                    {% for item in items %}
-                        <div class="tl-tick" style="--h: {{ (item.startsAt.timestamp - start) / 3600 }}"><span>{{ item.startsAt|date('g:i A') }}<br><b>{{ item.title }}</b></span></div>
-                    {% endfor %}
-                    {% if nowH >= 0 and nowH <= hours %}<div class="tl-now"><i></i><span>now</span></div>{% endif %}
                 </div>
+                {% endfor %}
             </div>
         </section>
 
-        {% set days = {} %}
-        {% for item in items %}{% set key = item.startsAt|date('Y-m-d') %}{% set days = days|merge({ (key): (days[key]|default([]))|merge([item]) }) %}{% endfor %}
         {% for key, dayItems in days %}
         <section class="panel span-6" style="--c: var(--gold); --on-c: #141414">
             <header class="panel-tab"><h2>{{ dayItems|first.startsAt|date('l, F j') }}</h2></header>
