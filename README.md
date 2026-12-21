@@ -187,22 +187,14 @@ These sample accounts all use the same password:
 | Team leader | `zz.team.01.lead@demo.com` | `password` |
 | Judge | `judge1@demo.com` | `password` |
 
-The other sample accounts end in `@example.com`, for example `liam@example.com` and `judge2@example.com`.
+The sample data has no administrator account. If your task needs the organizer-only routes, turn a sample user into one. Log in with `mariadb -h 127.0.0.1 -u root -p portal` and run:
 
-The sample data has no organizer account. If your task needs the organizer-only pages, turn a sample user into one from the `backend` folder:
-
-```bash
-php bin/console app:add-organizer liam@example.com
+```sql
+UPDATE user SET roles = '["ROLE_ADMIN"]' WHERE email = 'liam@demo.com';
+EXIT;
 ```
 
-Then sign in as `liam@example.com` with the password `password`. On a server, the same command makes a real organizer: give it their own email, and they set a password with "Forgot your password?" on the login page.
-
-Judges are added the same way, in two steps. The first makes the account and the second sends them the welcome email:
-
-```bash
-php bin/console app:add-judge their@email
-php bin/console app:send-email-acceptance --judge their@email
-```
+Then sign in as `liam@demo.com` with the password `password`.
 
 ## Day-to-day startup
 
@@ -258,10 +250,7 @@ These are the settings in `backend/.env`. Keep that file out of Git.
 | `DATABASE_URL` | Connection details for your MariaDB database |
 | `MAILER_DSN=null://null` | Turns off email delivery. Sign-up sends a link by email, so see "Reading sign-up emails" below |
 | `MAILER_FROM` | Optional. Who account emails come from. Defaults to `RebelHacks <info@rebelhacks.com>` |
-| `MAILER_REDIRECT_TO` | Optional. Sends every email to this inbox instead, whoever it was for. Staging sets it, so testing there never emails a real person |
-| `MAILER_REDIRECT_EXCEPT` | Optional. Addresses that still get their own mail while `MAILER_REDIRECT_TO` is set, as patterns separated by commas, like `.*@rebelhacks\.com` |
 | `HACKER_PAGES_OPEN` | Optional. On your own computer hackers get every page. Set it to `0` to see what a server shows before those pages open: one "you're registered" page |
-| `JUDGE_PAGES_OPEN` | Optional. The same for judges. Set it to `0` to see what a server shows them before the judging pages open: one page with the event's details |
 | `UPLOAD_DIR` | Optional. The folder uploaded resumes are saved in on your own computer. Leave it out to use `backend/var/uploads`. Servers use S3 instead (below). |
 
 ### Reading sign-up emails
@@ -284,8 +273,7 @@ The settings above are for your own computer. On a server other people can reach
 - The portal only answers to `rebelhacks.com` and names under it, because emailed links are built from the address a request came in on. A server on any other name sets `SYMFONY_TRUSTED_HOSTS` to a pattern for that name, or every page returns a 400.
 - If the server sits behind a proxy or load balancer, set Symfony's trusted proxies. Otherwise every visitor looks like the same address and shares one sign-up and login limit.
 - Keep resumes in the private S3 bucket, not on the server: set `UPLOAD_STORAGE=uploads.s3`, `S3_BUCKET` and `S3_REGION`. The portal uses the server's IAM role, or `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` if they're set. Give staging its own bucket.
-- Hackers only see a "you're registered" page after logging in. Team, schedule, map, submission and settings open to them when you set `HACKER_PAGES_OPEN=1`. Organizers see everything either way.
-- Judges only see a page with the event's details after logging in. Their teams, rubric, schedule and map open to them when you set `JUDGE_PAGES_OPEN=1`.
+- Hackers only see a "you're registered" page after logging in. Team, schedule, map, submission and settings open to them when you set `HACKER_PAGES_OPEN=1`. Organizers and judges see everything either way.
 - Run `php bin/console app:sweep-files` once a day, for example from cron. Deleting an account deletes its file rows, and this removes the stored files they leave behind. `--dry-run` lists them without deleting.
 
 ## Quick Links

@@ -27,11 +27,8 @@
 {% elseif is_granted('ROLE_JUDGE') %}
     <div class="nav-group" style="--c: var(--red)">{{ nav.item('home', 'Home', path('app_judge'), section) }}</div>
     <div class="nav-group" style="--c: var(--gold); --on-c: #141414">{{ nav.item('my-teams', 'My teams', path('app_judge_teams'), section) }}</div>
-    <div class="nav-group" style="--c: var(--black)">{{ nav.item('submissions', 'Submissions', path('app_judge_submissions'), section) }}</div>
-    <div class="nav-group" style="--c: var(--ink-soft)">
-        {{ nav.item('schedule', 'Schedule', path('app_schedule'), section) }}
-        {{ nav.item('map', 'Map', path('app_map'), section) }}
-    </div>
+    <div class="nav-group" style="--c: var(--black)">{{ nav.item('rubric', 'Rubric', path('app_judge_rubric'), section) }}</div>
+    <div class="nav-group" style="--c: var(--ink-soft)">{{ nav.item('map', 'Map', path('app_map'), section) }}</div>
 {% else %}
     <div class="nav-group" style="--c: var(--red)">{{ nav.item('home', 'Home', path('app_lobby'), section) }}</div>
     <div class="nav-group" style="--c: var(--blue)" data-group>

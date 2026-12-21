@@ -12,7 +12,6 @@ use Doctrine\ORM\Mapping as ORM;
 // because the team and its leader point at each other.
 #[ORM\Entity(repositoryClass: TeamRepository::class)]
 #[ORM\UniqueConstraint(name: 'uniq_team_hackathon_name', fields: ['hackathon', 'name'])]
-#[ORM\UniqueConstraint(name: 'uniq_team_hackathon_table_number', fields: ['hackathon', 'tableNumber'])]
 #[ORM\Index(name: 'idx_team_hackathon_track', fields: ['hackathon', 'track'])]
 class Team
 {
@@ -41,18 +40,6 @@ class Team
     // for the invite link; the leader or an organizer can reset it
     #[ORM\Column(length: 32, unique: true)]
     private ?string $inviteCode = null;
-
-    // the room or hallway the team sits in, like "Flexatorium 130"
-    #[ORM\Column(length: 64, nullable: true)]
-    private ?string $location = null;
-
-    // the team's table there, so judges can find them. Text, so "A12" works too.
-    #[ORM\Column(length: 16, nullable: true)]
-    private ?string $tableNumber = null;
-
-    // TODO: once teams are built, a judging group (A or B) may belong here, so it can be set before the schedule.
-    // #[ORM\Column(length: 1, nullable: true, enumType: JudgingGroup::class)]
-    // private ?JudgingGroup $judgingGroup = null;
 
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
@@ -94,30 +81,6 @@ class Team
     public function setInviteCode(string $inviteCode): static
     {
         $this->inviteCode = $inviteCode;
-
-        return $this;
-    }
-
-    public function getLocation(): ?string
-    {
-        return $this->location;
-    }
-
-    public function setLocation(?string $location): static
-    {
-        $this->location = $location;
-
-        return $this;
-    }
-
-    public function getTableNumber(): ?string
-    {
-        return $this->tableNumber;
-    }
-
-    public function setTableNumber(?string $tableNumber): static
-    {
-        $this->tableNumber = $tableNumber;
 
         return $this;
     }
