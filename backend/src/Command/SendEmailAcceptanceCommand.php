@@ -3,8 +3,6 @@
 namespace App\Command;
 
 use App\Entity\Application;
-use App\Entity\AuditLog;
-use App\Entity\User;
 use App\Enum\ApplicationStatus;
 use App\Repository\ApplicationRepository;
 use App\Repository\UserRepository;
@@ -19,9 +17,8 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
-#[AsCommand(name: 'app:send-email-acceptance', description: 'Sends the acceptance email, with its Discord link, to an accepted hacker. With --judge, sends the judge email instead')]
+#[AsCommand(name: 'app:send-email-acceptance', description: 'Sends the acceptance email, with its Discord link, to an accepted hacker. With --judge, sends a judge their welcome email instead')]
 class SendEmailAcceptanceCommand extends Command
 {
     public function __construct(
@@ -31,7 +28,6 @@ class SendEmailAcceptanceCommand extends Command
         private AcceptanceEmailService $acceptanceEmail,
         private EntityManagerInterface $em,
         private JudgeWelcomeEmail $judgeEmail,
-        private UserPasswordHasherInterface $hasher,
     ) {
         parent::__construct();
     }
@@ -39,7 +35,7 @@ class SendEmailAcceptanceCommand extends Command
     protected function configure(): void
     {
         $this->addArgument('email', InputArgument::REQUIRED, 'The hacker\'s account email');
-        $this->addOption('judge', null, InputOption::VALUE_NONE, 'Send the judge email, making the judge an account first if they have none');
+        $this->addOption('judge', null, InputOption::VALUE_NONE, 'Send the judge welcome email to a judge\'s account instead');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -78,30 +74,10 @@ class SendEmailAcceptanceCommand extends Command
         }
 
         $judge = $this->users->findOneBy(['email' => $email]);
-        // Don't quietly turn a hacker or an organizer into a judge.
-        if ($judge && !\in_array('ROLE_JUDGE', $judge->getRoles(), true)) {
-            $io->error(sprintf('%s already has an account that isn\'t a judge\'s.', $email));
+        if (!$judge || !\in_array('ROLE_JUDGE', $judge->getRoles(), true)) {
+            $io->error(sprintf('%s has no judge account. Make one first with app:add-judge.', $email));
 
             return Command::FAILURE;
-        }
-
-        if (!$judge) {
-            $notBlank = fn (?string $name) => trim((string) $name) !== '' ? trim($name) : throw new \RuntimeException('Please enter a name.');
-            $judge = (new User())
-                ->setEmail($email)
-                ->setFirstName($io->ask('First name', null, $notBlank))
-                ->setLastName($io->ask('Last name', null, $notBlank))
-                ->setRoles(['ROLE_JUDGE'])
-                ->setIsVerified(true)
-                ->setIsNewsletterSubscriber(false);
-            // Nobody knows this password. The judge sets their own from the email.
-            $judge->setPassword($this->hasher->hashPassword($judge, bin2hex(random_bytes(32))));
-            $this->em->persist($judge);
-            $this->em->flush();
-
-            // No actor: it was run on the server.
-            $this->em->persist((new AuditLog())->setAction('judge.add')->setSubjectType('user')->setSubjectId($judge->getId()));
-            $this->em->flush();
         }
 
         $this->judgeEmail->send($judge, $hackathon);
