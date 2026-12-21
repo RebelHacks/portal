@@ -17,25 +17,26 @@ class HackathonFixtures extends Fixture
     // so they don't get real names here.
     public const TRACKS = ['Beginner', 'Example Track 1', 'Example Track 2', 'Example Track 3'];
 
-    // A sample schedule, not the real one: title, start, end (empty for a moment), location.
+    // The schedule the organizers posted in December 2026: title, start, end (empty for a moment), location.
     private const SCHEDULE = [
-        ['Check-in', '2027-02-20 09:00', '2027-02-20 10:00', 'SEB Auditorium'],
-        ['Opening ceremony', '2027-02-20 10:00', '2027-02-20 11:00', 'SEB Auditorium'],
-        ['Hacking starts', '2027-02-20 11:00', null, null],
-        ['Lunch', '2027-02-20 12:30', '2027-02-20 13:30', null],
-        ['Dinner', '2027-02-20 18:30', '2027-02-20 19:30', null],
+        ['Check In & Breakfast', '2027-02-20 08:00', '2027-02-20 09:00', 'SEB Auditorium'],
+        ['Opening Ceremony', '2027-02-20 09:00', '2027-02-20 10:30', 'SEB Auditorium'],
+        ['Team Lock-In & Hacking Begins', '2027-02-20 10:30', '2027-02-20 11:00', null],
+        ['Lunch', '2027-02-20 14:00', '2027-02-20 15:00', null],
+        ['Dinner', '2027-02-20 19:00', '2027-02-20 20:00', null],
         ['Breakfast', '2027-02-21 08:00', '2027-02-21 09:00', null],
-        ['Hacking ends', '2027-02-21 11:00', null, null],
-        ['Judging', '2027-02-21 11:30', '2027-02-21 14:30', null],
-        ['Closing ceremony', '2027-02-21 16:30', '2027-02-21 17:30', 'SEB Auditorium'],
+        ['Project Submission Closes', '2027-02-21 11:00', null, null],
+        ['Judging', '2027-02-21 12:00', '2027-02-21 16:30', null],
+        ['Dinner', '2027-02-21 18:00', '2027-02-21 19:00', null],
+        ['Closing Ceremony', '2027-02-21 19:00', '2027-02-21 19:30', 'SEB Auditorium'],
     ];
 
     public function load(ObjectManager $manager): void
     {
         $hackathon = (new Hackathon())
             ->setName('RebelHacks 2027')
-            ->setStartsAt(self::vegasTime('2027-02-20 09:00'))
-            ->setEndsAt(self::vegasTime('2027-02-21 18:00'))
+            ->setStartsAt(self::vegasTime('2027-02-20 08:00'))
+            ->setEndsAt(self::vegasTime('2027-02-21 19:30'))
             ->setRegistrationOpensAt(new \DateTimeImmutable('-1 day'))
             ->setRegistrationClosesAt(self::vegasTime('2027-02-19 23:59'))
             ->setMaxTeamSize(5)

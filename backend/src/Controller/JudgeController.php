@@ -3,11 +3,15 @@
 namespace App\Controller;
 
 use App\Entity\Criterion;
+use App\Entity\Hackathon;
+use App\Entity\JudgingRound;
 use App\Entity\Panel;
 use App\Entity\PanelAssignment;
 use App\Entity\PanelJudge;
+use App\Entity\ScheduleItem;
 use App\Entity\Submission;
 use App\Entity\Team;
+use App\Entity\User;
 use App\Service\CurrentHackathon;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -15,7 +19,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-// A judge's pages. These are still only the layouts: nothing reads the judging tables yet. access_control keeps /judge to ROLE_JUDGE.
+// A judge's pages. They read the judging tables; scoring isn't built yet. access_control keeps /judge to ROLE_JUDGE.
 #[Route('/judge')]
 class JudgeController extends AbstractController
 {
@@ -27,12 +31,16 @@ class JudgeController extends AbstractController
     }
 
     #[Route('', name: 'app_judge', methods: ['GET'])]
-    public function home(): Response
+    public function home(EntityManagerInterface $em): Response
     {
-        // Until the judging pages open, a judge sees the event's details and nothing else.
-        $template = $this->open ? 'judge/home.html.twig' : 'judge/closed.html.twig';
+        $hackathon = $this->currentHackathon->get();
 
-        return $this->render($template, ['hackathon' => $this->currentHackathon->get()]);
+        // Until the judging pages open, a judge sees the event's details and nothing else.
+        return $this->render($this->open ? 'judge/home.html.twig' : 'judge/closed.html.twig', [
+            'hackathon' => $hackathon,
+            'judging' => $hackathon ? $this->judgingOnSchedule($hackathon, $em) : null,
+            'stops' => $this->open && $hackathon ? $this->itinerary($hackathon, $em) : [],
+        ]);
     }
 
     // The judge's itinerary: each round's partner and the teams to visit, in order.
@@ -40,35 +48,11 @@ class JudgeController extends AbstractController
     public function teams(EntityManagerInterface $em): Response
     {
         $hackathon = $this->currentHackathon->get();
-        $stops = [];
 
-        if ($hackathon !== null) {
-            $panels = $em->createQueryBuilder()
-                ->select('p', 'r')
-                ->from(Panel::class, 'p')
-                ->join('p.round', 'r')
-                ->join(PanelJudge::class, 'pj', 'WITH', 'pj.panel = p')
-                ->andWhere('pj.judge = :judge')->setParameter('judge', $this->getUser())
-                ->andWhere('r.hackathon = :hackathon')->setParameter('hackathon', $hackathon)
-                ->orderBy('r.number')
-                ->getQuery()->getResult();
-
-            foreach ($panels as $panel) {
-                $partners = [];
-                foreach ($em->getRepository(PanelJudge::class)->findBy(['panel' => $panel]) as $seat) {
-                    if ($seat->getJudge() !== $this->getUser()) {
-                        $partners[] = $seat->getJudge();
-                    }
-                }
-                $stops[] = [
-                    'round' => $panel->getRound(),
-                    'partners' => $partners,
-                    'visits' => $em->getRepository(PanelAssignment::class)->findBy(['panel' => $panel], ['position' => 'ASC']),
-                ];
-            }
-        }
-
-        return $this->render('judge/teams.html.twig', ['hackathon' => $hackathon, 'stops' => $stops]);
+        return $this->render('judge/teams.html.twig', [
+            'hackathon' => $hackathon,
+            'stops' => $hackathon ? $this->itinerary($hackathon, $em) : [],
+        ]);
     }
 
     // TODO: criteria from the criterion table; saving writes score rows.
@@ -117,5 +101,42 @@ class JudgeController extends AbstractController
             'submissions' => $submissions,
             'criteria' => $criteria,
         ]);
+    }
+
+    /** @return list<array{round: JudgingRound, partners: list<User>, visits: list<PanelAssignment>}> in round order */
+    private function itinerary(Hackathon $hackathon, EntityManagerInterface $em): array
+    {
+        $panels = $em->createQueryBuilder()
+            ->select('p', 'r')
+            ->from(Panel::class, 'p')
+            ->join('p.round', 'r')
+            ->join(PanelJudge::class, 'pj', 'WITH', 'pj.panel = p')
+            ->andWhere('pj.judge = :judge')->setParameter('judge', $this->getUser())
+            ->andWhere('r.hackathon = :hackathon')->setParameter('hackathon', $hackathon)
+            ->orderBy('r.number')
+            ->getQuery()->getResult();
+
+        $stops = [];
+        foreach ($panels as $panel) {
+            $partners = [];
+            foreach ($em->getRepository(PanelJudge::class)->findBy(['panel' => $panel]) as $seat) {
+                if ($seat->getJudge() !== $this->getUser()) {
+                    $partners[] = $seat->getJudge();
+                }
+            }
+            $stops[] = [
+                'round' => $panel->getRound(),
+                'partners' => $partners,
+                'visits' => $em->getRepository(PanelAssignment::class)->findBy(['panel' => $panel], ['position' => 'ASC']),
+            ];
+        }
+
+        return $stops;
+    }
+
+    // When judging is, from the schedule. The schedule has no kinds, so it goes by the item's title.
+    private function judgingOnSchedule(Hackathon $hackathon, EntityManagerInterface $em): ?ScheduleItem
+    {
+        return $em->getRepository(ScheduleItem::class)->findOneBy(['hackathon' => $hackathon, 'title' => 'Judging']);
     }
 }

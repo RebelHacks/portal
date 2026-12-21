@@ -10,7 +10,7 @@
             <div class="panel-body">
                 <p class="big-name">You're a judge{% if hackathon %} at {{ hackathon.name }}{% endif %}</p>
                 {% if hackathon %}
-                    <p class="meta">{{ hackathon.name }} is {{ hackathon.startsAt|date('F j') }}–{{ hackathon.endsAt|date('j') }} in UNLV's Advanced Engineering Building (AEB) at <a href="https://maps.app.goo.gl/FmYgjnfjUcUKnBGT6">4505 S. Maryland Parkway, Las Vegas, NV 89119</a>. Judging is on {{ hackathon.endsAt|date('l, F j') }}.</p>
+                    <p class="meta">{{ hackathon.name }} is {{ hackathon.startsAt|date('F j') }}–{{ hackathon.endsAt|date('j') }} in UNLV's Advanced Engineering Building (AEB) at <a href="https://maps.app.goo.gl/FmYgjnfjUcUKnBGT6">4505 S. Maryland Parkway, Las Vegas, NV 89119</a>. {% if judging %}Judging is on {{ judging.startsAt|date('l, F j') }}, {{ judging.startsAt|date('g:i A') }}{% if judging.endsAt %} to {{ judging.endsAt|date('g:i A') }}{% endif %}.{% endif %}</p>
                 {% endif %}
                 <p class="meta">The schedule, the rubric and your teams will open here before the event. If you have any questions, email <a href="mailto:info@rebelhacks.com">info@rebelhacks.com</a>.</p>
             </div>
