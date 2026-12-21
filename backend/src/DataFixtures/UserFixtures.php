@@ -12,10 +12,12 @@ use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
-// Hackers with applications, two per test team, and three judges. Every password is "password".
+// Hackers with applications, two per test team, and thirty judges. Every password is "password".
+// The three logins in the README are @demo.com. The rest are @example.com, which can never receive mail.
 class UserFixtures extends Fixture implements DependentFixtureInterface
 {
     public const TEST_TEAM_COUNT = 25;
+    public const JUDGE_COUNT = 30;
 
     public function __construct(
         private UserPasswordHasherInterface $passwordHasher
@@ -26,18 +28,18 @@ class UserFixtures extends Fixture implements DependentFixtureInterface
     {
         $hackathon = $this->getReference(HackathonFixtures::HACKATHON, Hackathon::class);
 
-        // hash once: the same password for everyone, and hashing 61 times takes a minute
+        // hash once: the same password for everyone, and hashing once per person takes a minute
         $hash = $this->passwordHasher->hashPassword(new User(), 'password');
 
         $hackers = [
             ['Ava', 'Nguyen', 'ava@demo.com', 'Computer Science'],
-            ['Liam', 'Chen', 'liam@demo.com', 'Computer Engineering'],
-            ['Mateo', 'Rivera', 'mateo@demo.com', 'Electrical Engineering'],
-            ['Jordan', 'Lee', 'jordan@demo.com', 'Mechanical Engineering'],
-            ['Sofia', 'Patel', 'sofia@demo.com', 'Computer Science'],
-            ['Noah', 'Brooks', 'noah@demo.com', 'Information Systems'],
-            ['Eva', 'Flores', 'eva@demo.com', 'Mathematics'],
-            ['Alex', 'Kim', 'alex@demo.com', 'Computer Science'],
+            ['Liam', 'Chen', 'liam@example.com', 'Computer Engineering'],
+            ['Mateo', 'Rivera', 'mateo@example.com', 'Electrical Engineering'],
+            ['Jordan', 'Lee', 'jordan@example.com', 'Mechanical Engineering'],
+            ['Sofia', 'Patel', 'sofia@example.com', 'Computer Science'],
+            ['Noah', 'Brooks', 'noah@example.com', 'Information Systems'],
+            ['Eva', 'Flores', 'eva@example.com', 'Mathematics'],
+            ['Alex', 'Kim', 'alex@example.com', 'Computer Science'],
         ];
 
         foreach ($hackers as $i => [$firstName, $lastName, $email, $major]) {
@@ -49,15 +51,16 @@ class UserFixtures extends Fixture implements DependentFixtureInterface
             $number = sprintf('%02d', $i);
 
             foreach (['lead' => 'Lead', 'member' => 'Member'] as $kind => $lastName) {
-                $user = $this->user($manager, sprintf('ZZ Team %s', $number), $lastName, sprintf('zz.team.%s.%s@demo.com', $number, $kind), $hash);
+                $user = $this->user($manager, sprintf('ZZ Team %s', $number), $lastName, sprintf('zz.team.%s.%s@%s', $number, $kind, $i === 1 && $kind === 'lead' ? 'demo.com' : 'example.com'), $hash);
                 $application = $this->application($manager, $user, $hackathon, 'Computer Science', $i % 3 === 0);
                 $this->addReference(self::applicationReference($i, $kind), $application);
             }
         }
 
-        foreach (['One', 'Two', 'Three'] as $i => $lastName) {
-            $judge = $this->user($manager, 'Judge', $lastName, sprintf('judge%d@demo.com', $i + 1), $hash);
+        for ($i = 1; $i <= self::JUDGE_COUNT; $i++) {
+            $judge = $this->user($manager, 'Judge', sprintf('%02d', $i), sprintf('judge%d@%s', $i, $i === 1 ? 'demo.com' : 'example.com'), $hash);
             $judge->setRoles(['ROLE_JUDGE']);
+            $this->addReference('judge_' . $i, $judge);
         }
 
         $manager->flush();
@@ -80,7 +83,8 @@ class UserFixtures extends Fixture implements DependentFixtureInterface
             ->setLastName($lastName)
             ->setEmail($email)
             ->setPassword($hash)
-            ->setIsVerified(true);
+            ->setIsVerified(true)
+            ->setIsNewsletterSubscriber(false);
         $manager->persist($user);
 
         return $user;

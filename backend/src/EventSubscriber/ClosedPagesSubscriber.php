@@ -11,10 +11,11 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 // Until HACKER_PAGES_OPEN is on, a hacker's portal is the lobby and nothing else.
-// Every other page sends them back to it. Organizers and judges are not affected.
+// Every other page sends them back to it. Judges get the same with JUDGE_PAGES_OPEN and their home page.
+// Organizers are not affected.
 class ClosedPagesSubscriber implements EventSubscriberInterface
 {
-    // A new page is shut to hackers unless it's added here.
+    // A new page is shut to hackers and judges unless it's added here.
     private const OPEN_ROUTES = [
         'app_discord_join',
         'app_discord_callback',
@@ -37,6 +38,8 @@ class ClosedPagesSubscriber implements EventSubscriberInterface
         private UrlGeneratorInterface $urls,
         #[Autowire('%app.hacker_pages_open%')]
         private bool $open,
+        #[Autowire('%app.judge_pages_open%')]
+        private bool $judgesOpen,
     ) {
     }
 
@@ -50,17 +53,23 @@ class ClosedPagesSubscriber implements EventSubscriberInterface
     {
         $route = $event->getRequest()->attributes->get('_route');
 
-        if ($this->open || !$event->isMainRequest() || \in_array($route, self::OPEN_ROUTES, true)) {
+        if (!$event->isMainRequest() || \in_array($route, self::OPEN_ROUTES, true)) {
             return;
         }
-        if (
-            $this->security->getUser() === null
-            || $this->security->isGranted('ROLE_ADMIN')
-            || $this->security->isGranted('ROLE_JUDGE')
-        ) {
+        if ($this->security->getUser() === null || $this->security->isGranted('ROLE_ADMIN')) {
             return;
         }
 
-        $event->setResponse(new RedirectResponse($this->urls->generate('app_lobby')));
+        if ($this->security->isGranted('ROLE_JUDGE')) {
+            if (!$this->judgesOpen && $route !== 'app_judge') {
+                $event->setResponse(new RedirectResponse($this->urls->generate('app_judge')));
+            }
+
+            return;
+        }
+
+        if (!$this->open) {
+            $event->setResponse(new RedirectResponse($this->urls->generate('app_lobby')));
+        }
     }
 }

@@ -146,7 +146,7 @@ class OrganizerController extends AbstractController
         ]);
     }
 
-    // TODO: panels, judges and assignments, once the judging tables are back.
+    // TODO: panels, judges and assignments.
     #[Route('/judging', name: 'app_organizer_judging', methods: ['GET'])]
     public function judging(): Response
     {
