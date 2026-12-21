@@ -197,6 +197,13 @@ php bin/console app:add-organizer liam@example.com
 
 Then sign in as `liam@example.com` with the password `password`. On a server, the same command makes a real organizer: give it their own email, and they set a password with "Forgot your password?" on the login page.
 
+Judges are added the same way, in two steps. The first makes the account and the second sends them the welcome email:
+
+```bash
+php bin/console app:add-judge their@email
+php bin/console app:send-email-acceptance --judge their@email
+```
+
 ## Day-to-day startup
 
 Stopping the server keeps your database and sample users. You only need to start the services again.

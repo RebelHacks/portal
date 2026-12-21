@@ -7,7 +7,7 @@ use App\Entity\User;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
 
-// Sent by app:send-email-acceptance --judge. Running it again resends it.
+// Sent by app:send-email-acceptance --judge, to an account app:add-judge made.
 class JudgeWelcomeEmail
 {
     public function __construct(private MailerInterface $mailer)
