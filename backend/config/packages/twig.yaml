@@ -5,6 +5,7 @@ twig:
         timezone: 'America/Los_Angeles'
     globals:
         hacker_pages_open: '%app.hacker_pages_open%'
+        judge_pages_open: '%app.judge_pages_open%'
 
 when@test:
     twig:

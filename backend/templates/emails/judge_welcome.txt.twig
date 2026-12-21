@@ -1,0 +1,13 @@
+Hi {{ judge.firstName }},
+
+Thank you for judging at {{ hackathon.name }}. The event runs {{ hackathon.startsAt|date('l, F j') }} to {{ hackathon.endsAt|date('l, F j, Y') }} in UNLV's Advanced Engineering Building (AEB) at 4505 S. Maryland Parkway, Las Vegas, NV 89119. Judging is on {{ hackathon.endsAt|date('l, F j') }}.
+
+You have a judge account on the RebelHacks portal under {{ judge.email }}. To set your password, go to the page below, enter this email address, and open the link we send you.
+
+{{ url('app_login_link')|raw }}
+
+The schedule, the rubric and the teams you'll judge will open on the portal before the event.
+
+If you have any questions, email info@rebelhacks.com.
+
+RebelHacks

@@ -6,23 +6,49 @@
 {% block body %}
 <div class="grid">
     <section class="panel span-7" style="--c: var(--gold); --on-c: #141414">
-        <header class="panel-tab"><h2>Your panel</h2></header>
-        <div class="panel-body">
-            <p class="big-name">Not assigned yet</p>
-            <p class="meta">{% if hackathon %}Judging is {{ hackathon.endsAt|date('l, F j') }} on the first floor of AEB. {% endif %}Panels of judges are going to be assigned the week of the event, and the ordering . Your teams will be listed here in table order.</p>
-            {{ include('_shell/todo.html.twig', { what: 'Your panel, its teams and how many you have scored. Needs the judging tables.', where: 'JudgeController::home' }) }}
-        </div>
-        <div class="panel-actions"><a class="button" href="{{ path('app_judge_teams') }}">My teams</a><a class="soft" href="{{ path('app_judge_rubric') }}">Read the rubric</a></div>
+        <header class="panel-tab"><h2>Your first round</h2></header>
+        {% if stops is empty %}
+            <div class="panel-body"><p class="meta">No teams are assigned to you yet.</p></div>
+        {% else %}
+            {% set stop = stops|first %}
+            <div class="panel-body">
+                <p class="big-name">{{ stop.round.name }}</p>
+                <p class="meta">
+                    {% if stop.partners is empty %}
+                        You judge this round on your own.
+                    {% else %}
+                        You judge this round with {% for partner in stop.partners %}{{ partner.firstName }} {{ partner.lastName }}{% if not loop.last %} and {% endif %}{% endfor %}.
+                    {% endif %}
+                </p>
+            </div>
+            <table class="table">
+                <tr><th>Visit</th><th>Where</th><th>Team</th></tr>
+                {% for visit in stop.visits %}
+                    <tr>
+                        <td class="mono">{{ visit.position }}</td>
+                        <td class="strong">{{ visit.team.location }}{% if visit.team.tableNumber %}{{ visit.team.location ? ', ' }}table {{ visit.team.tableNumber }}{% endif %}</td>
+                        <td>{{ visit.team.name }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% endif %}
+        <div class="panel-actions"><a class="button" href="{{ path('app_judge_teams') }}">My teams</a><a class="soft" href="{{ path('app_judge_submissions') }}">Submissions and rubric</a></div>
     </section>
-    <section class="panel span-5" style="--c: var(--black); --on-c: var(--page)">
-        <header class="panel-tab"><h2>How it works</h2></header>
+    <section class="panel span-5" style="--c: var(--red)">
+        <header class="panel-tab"><h2>The event</h2></header>
         <div class="panel-body">
-            <ol class="rows" style="list-style: decimal inside">
-                <li><span><b>Walk to the table.</b> <span class="soft">The map shows where each table is.</span></span></li>
-                <li><span><b>Watch the demo, ask questions.</b> <span class="soft">Open their Devpost and GitHub from the team page.</span></span></li>
-                <li><span><b>Score before you leave the table.</b> <span class="soft">You can change a score until judging closes.</span></span></li>
-            </ol>
+            <ul class="rows">
+                {% if hackathon %}
+                    <li><span class="soft">Event</span><span>{{ hackathon.startsAt|date('D, M j') }} to {{ hackathon.endsAt|date('D, M j') }}</span></li>
+                {% endif %}
+                {% if judging %}
+                    <li><span class="soft">Judging</span><span>{{ judging.startsAt|date('D, M j, g:i A') }}{% if judging.endsAt %} to {{ judging.endsAt|date('g:i A') }}{% endif %}</span></li>
+                {% endif %}
+                <li><span class="soft">Where</span><a href="https://maps.app.goo.gl/FmYgjnfjUcUKnBGT6">AEB, 4505 S. Maryland Pkwy</a></li>
+                <li><span class="soft">Questions</span><a href="mailto:info@rebelhacks.com">info@rebelhacks.com</a></li>
+            </ul>
         </div>
+        <div class="panel-actions"><a class="button" href="{{ path('app_schedule') }}">Schedule</a></div>
     </section>
 </div>
 {% endblock %}

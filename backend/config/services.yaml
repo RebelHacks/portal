@@ -19,6 +19,13 @@ parameters:
     # Hackers only see that they're registered until HACKER_PAGES_OPEN=1 (see ClosedPagesSubscriber).
     env(HACKER_PAGES_OPEN): '0'
     app.hacker_pages_open: '%env(bool:HACKER_PAGES_OPEN)%'
+    # Judges only see the event's details until JUDGE_PAGES_OPEN=1 (see ClosedPagesSubscriber).
+    env(JUDGE_PAGES_OPEN): '0'
+    app.judge_pages_open: '%env(bool:JUDGE_PAGES_OPEN)%'
+    # Staging sets MAILER_REDIRECT_TO to a test inbox, so no email from it reaches anyone else.
+    # MAILER_REDIRECT_EXCEPT is for addresses that should still get their own mail.
+    env(MAILER_REDIRECT_TO): ''
+    env(MAILER_REDIRECT_EXCEPT): ''
 
 services:
     # default configuration for services in *this* file
@@ -52,7 +59,16 @@ services:
             $localFactory: '@limiter.login_account'
             $secret: '%kernel.secret%'
 
+    # Symfony's own listener. It does nothing while MAILER_REDIRECT_TO is empty.
+    app.mail_redirect:
+        class: Symfony\Component\Mailer\EventListener\EnvelopeListener
+        arguments:
+            $sender: null
+            $recipients: '%env(csv:MAILER_REDIRECT_TO)%'
+            $allowedRecipients: '%env(csv:MAILER_REDIRECT_EXCEPT)%'
+
 when@dev:
     parameters:
         # open on your own computer, so the pages can be worked on
         env(HACKER_PAGES_OPEN): '1'
+        env(JUDGE_PAGES_OPEN): '1'
