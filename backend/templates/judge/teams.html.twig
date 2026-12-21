@@ -5,12 +5,36 @@
 
 {% block body %}
 <div class="grid">
-    <section class="panel span-12" style="--c: var(--gold); --on-c: #141414">
-        <header class="panel-tab"><h2>Teams</h2></header>
-        <div class="panel-body">
-            <p class="meta">Nothing assigned yet.</p>
-            {{ include('_shell/todo.html.twig', { what: 'The panel\'s assignments: table, team, project, track, and a Score link per row. Needs the judging tables.', where: 'JudgeController::teams' }) }}
-        </div>
-    </section>
+    {% if stops is empty %}
+        <section class="panel span-12" style="--c: var(--gold); --on-c: #141414">
+            <div class="panel-body"><p class="meta">No teams are assigned to you yet.</p></div>
+        </section>
+    {% endif %}
+
+    {% for stop in stops %}
+        <section class="panel span-12" style="--c: var(--gold); --on-c: #141414">
+            <header class="panel-tab"><h2>{{ stop.round.name }}</h2></header>
+            <div class="panel-body">
+                <p class="meta">
+                    {% if stop.partners is empty %}
+                        You judge this round on your own.
+                    {% else %}
+                        You judge this round with {% for partner in stop.partners %}{{ partner.firstName }} {{ partner.lastName }}{% if not loop.last %} and {% endif %}{% endfor %}.
+                    {% endif %}
+                </p>
+            </div>
+            <table class="table">
+                <tr><th>Visit</th><th>Where</th><th>Team</th><th>Track</th></tr>
+                {% for visit in stop.visits %}
+                    <tr>
+                        <td class="mono">{{ visit.position }}</td>
+                        <td class="strong">{{ visit.team.location }}{% if visit.team.tableNumber %}{{ visit.team.location ? ', ' }}table {{ visit.team.tableNumber }}{% endif %}</td>
+                        <td>{{ visit.team.name }}</td>
+                        <td class="soft">{{ visit.team.track ? visit.team.track.name }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </section>
+    {% endfor %}
 </div>
 {% endblock %}

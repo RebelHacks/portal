@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+{% set section = 'submissions' %}
+
+{% block title %}Submissions{% endblock %}
+
+{% block body %}
+<div class="grid">
+    {% if visits is empty %}
+        <section class="panel span-12" style="--c: var(--black); --on-c: var(--page)">
+            <div class="panel-body"><p class="meta">No teams are assigned to you yet.</p></div>
+        </section>
+    {% endif %}
+
+    {% for visit in visits %}
+        {% set team = visit.team %}
+        {% set submission = submissions[team.id]|default(null) %}
+        <section class="panel span-12" style="--c: var(--black); --on-c: var(--page)">
+            <header class="panel-tab"><h2>{{ submission and submission.projectName ? submission.projectName : team.name }}</h2></header>
+            <div class="panel-body">
+                <p class="meta">
+                    {{ team.name }}{% if team.track %} · {{ team.track.name }}{% endif %}
+                    · {{ visit.panel.round.name }}
+                    {%- if team.location or team.tableNumber %} · {{ team.location }}{% if team.tableNumber %}, table {{ team.tableNumber }}{% endif %}{% endif %}
+                </p>
+                {% if submission and submission.description %}
+                    <p>{{ submission.description|nl2br }}</p>
+                    {% if submission.tech %}<p class="meta">Built with {{ submission.tech }}</p>{% endif %}
+                {% else %}
+                    <p class="meta">This team hasn't written about its project yet.</p>
+                {% endif %}
+            </div>
+            {% if submission and (submission.devpostUrl or submission.githubUrl) %}
+                <div class="panel-actions">
+                    {% if submission.devpostUrl %}<a class="soft" href="{{ submission.devpostUrl }}" rel="noopener noreferrer" target="_blank">Devpost &#8599;</a>{% endif %}
+                    {% if submission.githubUrl %}<a class="soft" href="{{ submission.githubUrl }}" rel="noopener noreferrer" target="_blank">GitHub &#8599;</a>{% endif %}
+                </div>
+            {% endif %}
+        </section>
+    {% endfor %}
+
+    <section class="panel span-12" style="--c: var(--gold); --on-c: #141414">
+        <header class="panel-tab"><h2>Rubric</h2></header>
+        {% if criteria is empty %}
+            <div class="panel-body"><p class="meta">The rubric isn't posted yet.</p></div>
+        {% else %}
+            <table class="table">
+                <tr><th>Criterion</th><th>What it means</th><th class="right">Scored out of</th></tr>
+                {% for criterion in criteria %}
+                    <tr>
+                        <td class="strong">{{ criterion.name }}{% if criterion.track %} <span class="soft">({{ criterion.track.name }} only)</span>{% endif %}</td>
+                        <td class="soft">{{ criterion.description }}</td>
+                        <td class="right">{{ criterion.maxScore }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
