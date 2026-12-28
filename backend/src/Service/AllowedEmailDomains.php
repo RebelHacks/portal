@@ -10,6 +10,7 @@ class AllowedEmailDomains
         'edu',
         'us.af.mil',
         'suumail.net',
+        'mymacewan.ca'
     ];
 
     public function allows(string $email): bool
